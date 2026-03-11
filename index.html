@@ -1,0 +1,1086 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Vilkas — Le Loup d'Odin</title>
+<link href="https://fonts.googleapis.com/css2?family=Norse:wght@400&family=MedievalSharp&family=Uncial+Antiqua&family=IM+Fell+English:ital@0;1&family=Cinzel:wght@400;600;700&family=Cinzel+Decorative:wght@400;700&family=EB+Garamond:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:       #0a0705;
+  --surface:  #120e09;
+  --card:     #1a1410;
+  --cardhi:   #231c14;
+  --blood:    #8b1a1a;
+  --blood2:   #c42020;
+  --ember:    #c85010;
+  --ember2:   #e87830;
+  --gold:     #b8860b;
+  --gold2:    #d4a017;
+  --ash:      #6b5a4e;
+  --text:     #e8ddd0;
+  --text2:    #a09080;
+  --text3:    #584840;
+  --bdr:      rgba(184,134,11,0.18);
+  --bdr2:     rgba(200,80,16,0.3);
+  --rage:     #c83020;
+  --rage2:    #ff5030;
+  --hp-hi:    #c84010;
+  --hp-mid:   #c87010;
+  --hp-lo:    #c82010;
+  --rune:     rgba(200,80,16,0.12);
+}
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+html, body { height:100%; overflow:hidden; }
+body {
+  background: var(--bg);
+  font-family: "EB Garamond", serif;
+  color: var(--text);
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+
+/* Rune background texture */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background-image:
+    radial-gradient(ellipse at 20% 50%, rgba(139,26,26,0.06) 0%, transparent 60%),
+    radial-gradient(ellipse at 80% 20%, rgba(200,80,16,0.04) 0%, transparent 50%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ═══ TABS ═══ */
+.tabs {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  background: #080503;
+  border-bottom: 1px solid rgba(139,26,26,0.4);
+  flex-shrink: 0;
+  position: relative;
+  z-index: 10;
+}
+.tab {
+  padding: 11px 4px 9px;
+  text-align: center;
+  cursor: pointer;
+  font-family: "Cinzel", serif;
+  font-size: 8.5px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--text3);
+  border-bottom: 2px solid transparent;
+  transition: color .2s, border-color .2s, background .2s;
+  user-select: none;
+}
+.tab-icon { font-size: 16px; display: block; margin-bottom: 3px; }
+.tab.active {
+  color: var(--ember2);
+  border-bottom-color: var(--ember);
+  background: rgba(200,80,16,.07);
+}
+.tab:active { background: rgba(200,80,16,.1); }
+
+/* ═══ SCREENS ═══ */
+.screen {
+  display: none;
+  flex: 1;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  position: relative;
+  z-index: 1;
+}
+.screen.active { display: flex; flex-direction: column; }
+.screen-inner { padding: 0 0 52px; }
+
+/* ═══ DIVIDER ═══ */
+.divider {
+  display: flex; align-items: center; gap: 10px;
+  padding: 0 18px; margin: 16px 0 12px;
+}
+.divider-line { flex:1; height:1px; background: linear-gradient(90deg, transparent, rgba(200,80,16,0.35), transparent); }
+.divider-gem { color: var(--ember); font-size: 14px; opacity: .8; }
+
+/* ═══ LABEL ═══ */
+.label {
+  font-family: "Cinzel", serif;
+  font-size: 8.5px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--text3);
+  padding: 0 18px;
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.label::after { content:""; flex:1; height:1px; background: rgba(139,26,26,0.25); }
+
+/* ══════════════════════════════
+   PORTRAIT VILKAS
+══════════════════════════════ */
+.portrait-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 22px 18px 0;
+}
+.portrait-frame {
+  position: relative;
+  width: 68%;
+  max-width: 240px;
+}
+.portrait-placeholder {
+  width: 100%;
+  aspect-ratio: 3/4;
+  background: linear-gradient(160deg, #1e1610 0%, #0f0b07 50%, #1a1008 100%);
+  border: 1px solid rgba(200,80,16,0.35);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+}
+/* Corner rune decorations */
+.portrait-placeholder::before,
+.portrait-placeholder::after {
+  content: "ᚨ";
+  position: absolute;
+  font-size: 11px;
+  color: rgba(200,80,16,0.3);
+  font-family: serif;
+}
+.portrait-placeholder::before { top: 8px; left: 10px; }
+.portrait-placeholder::after  { bottom: 8px; right: 10px; content: "ᚹ"; }
+.ph-rune-tl { position: absolute; top: 8px; right: 10px; font-size: 11px; color: rgba(200,80,16,0.3); }
+.ph-rune-br { position: absolute; bottom: 8px; left: 10px; font-size: 11px; color: rgba(200,80,16,0.3); }
+.ph-axe {
+  font-size: 52px;
+  opacity: .25;
+  margin-bottom: 10px;
+}
+.ph-name-hint {
+  font-family: "Cinzel Decorative", serif;
+  font-size: 10px;
+  letter-spacing: 3px;
+  color: rgba(200,80,16,0.4);
+  text-transform: uppercase;
+}
+.portrait-glow {
+  position: absolute; inset: 0;
+  background: radial-gradient(ellipse at 50% 80%, rgba(139,26,26,.15) 0%, transparent 70%);
+  pointer-events: none;
+}
+.portrait-name-block {
+  text-align: center;
+  margin-top: 12px;
+}
+.portrait-name {
+  font-family: "Cinzel Decorative", serif;
+  font-size: 26px;
+  letter-spacing: 4px;
+  color: var(--text);
+  text-shadow: 0 0 20px rgba(200,80,16,.3);
+  display: block;
+}
+.portrait-name .r { color: var(--ember2); text-shadow: 0 0 14px rgba(200,80,16,.7); }
+.portrait-sub {
+  font-family: "Cinzel", serif;
+  font-size: 8.5px;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  color: var(--text2);
+  display: block;
+  margin-top: 3px;
+}
+
+/* Badges */
+.badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 12px 18px;
+  justify-content: center;
+}
+.badge {
+  font-family: "Cinzel", serif;
+  font-size: 8px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  padding: 4px 12px;
+  border: 1px solid;
+}
+.badge.red   { background: rgba(139,26,26,.45); color: #e07070; border-color: rgba(200,48,48,.25); }
+.badge.ember { background: rgba(200,80,16,.3);  color: var(--ember2); border-color: rgba(200,80,16,.3); }
+.badge.gold  { background: rgba(184,134,11,.2); color: var(--gold2); border-color: rgba(184,134,11,.2); }
+
+/* Stats */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  padding: 0 18px;
+}
+.stat-box {
+  background: var(--card);
+  border: 1px solid var(--bdr);
+  text-align: center;
+  padding: 11px 4px 9px;
+}
+.stat-box.hi  { border-color: rgba(200,80,16,.4);  background: rgba(80,24,8,.25); }
+.stat-box.hi2 { border-color: rgba(139,26,26,.35); background: rgba(60,12,12,.2); }
+.sb-label {
+  font-family: "Cinzel", serif;
+  font-size: 7px; letter-spacing: 1.5px; text-transform: uppercase;
+  color: var(--text3); display: block; margin-bottom: 4px;
+}
+.sb-score { font-size: 30px; font-weight: 500; color: var(--text); line-height: 1; display: block; }
+.stat-box.hi  .sb-score { color: var(--ember2); }
+.stat-box.hi2 .sb-score { color: #e07070; }
+.sb-mod {
+  font-family: "Cinzel", serif;
+  font-size: 12px; color: var(--text2);
+  display: block;
+  border-top: 1px solid var(--bdr);
+  margin-top: 3px; padding-top: 3px;
+}
+.stat-box.hi  .sb-mod { color: var(--ember); }
+.stat-box.hi2 .sb-mod { color: #c06060; }
+
+/* Skills */
+.skills-list { padding: 0 18px; }
+.skill-row {
+  display: flex; align-items: center; gap: 10px;
+  padding: 5px 0;
+  border-bottom: 1px solid rgba(255,255,255,.03);
+}
+.skill-row:last-child { border-bottom: none; }
+.skill-dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  border: 1.5px solid var(--text3); flex-shrink: 0;
+}
+.skill-dot.on { background: var(--ember); border-color: var(--ember); box-shadow: 0 0 5px rgba(200,80,16,.5); }
+.skill-name { flex:1; font-size: 14px; color: var(--text2); }
+.skill-val { font-family: "Cinzel", serif; font-size: 12px; color: var(--text); font-weight: 600; }
+.skill-attr { font-size: 10px; color: var(--text3); margin-left: 3px; }
+
+/* Perso */
+.perso-grid {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 8px; padding: 0 18px;
+}
+.perso-box { background: var(--card); border: 1px solid var(--bdr); padding: 10px 12px; }
+.perso-box.rage-p { border-color: rgba(200,80,16,.3); background: rgba(60,20,8,.25); }
+.perso-lbl {
+  font-family: "Cinzel", serif;
+  font-size: 8px; letter-spacing: 2px; text-transform: uppercase;
+  color: var(--gold); display: block; margin-bottom: 5px;
+}
+.perso-box.rage-p .perso-lbl { color: var(--ember2); }
+.perso-box p { font-size: 13px; color: var(--text2); font-style: italic; line-height: 1.55; }
+
+/* ══════════════════════════════
+   ÉCRAN COMBAT
+══════════════════════════════ */
+.pv-hero {
+  background: var(--card);
+  border-bottom: 1px solid rgba(139,26,26,.3);
+  padding: 20px 18px 16px;
+  text-align: center;
+}
+.pv-label-row {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 8px;
+}
+.pv-lbl { font-family:"Cinzel",serif; font-size:9px; letter-spacing:3px; text-transform:uppercase; color:var(--text3); }
+.pv-fraction { font-family:"Cinzel",serif; font-size:11px; color:var(--text2); letter-spacing:1px; }
+.pv-number {
+  font-family: "Cinzel Decorative", serif;
+  font-size: 80px; line-height: 1;
+  color: var(--ember2);
+  text-shadow: 0 0 30px currentColor;
+  transition: color .4s, text-shadow .4s;
+  margin-bottom: 10px; display: block;
+}
+.pv-track { height:6px; background:rgba(255,255,255,.06); border-radius:3px; overflow:hidden; margin-bottom:16px; }
+.pv-fill { height:100%; border-radius:3px; transition:width .4s ease, background .4s; background:var(--ember); box-shadow:0 0 8px var(--ember); }
+.pv-btns { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-bottom:8px; }
+.pv-btn {
+  padding:12px 4px; font-family:"Cinzel",serif; font-size:15px; font-weight:700;
+  border:1px solid; cursor:pointer; user-select:none;
+  transition:background .15s, transform .1s; background:transparent;
+}
+.pv-btn:active { transform:scale(.94); }
+.pv-btn.m { color:#e05050; border-color:rgba(220,80,80,.3); }
+.pv-btn.m:active { background:rgba(220,80,80,.15); }
+.pv-btn.p { color:#d08040; border-color:rgba(200,120,64,.3); }
+.pv-btn.p:active { background:rgba(200,120,64,.15); }
+.pv-custom { display:grid; grid-template-columns:1fr auto; gap:8px; }
+.pv-input {
+  background:rgba(255,255,255,.04); border:1px solid var(--bdr2);
+  color:var(--text); font-family:"EB Garamond",serif; font-size:16px;
+  padding:9px 12px; outline:none; width:100%; -moz-appearance:textfield;
+}
+.pv-input::-webkit-inner-spin-button { display:none; }
+.pv-input:focus { border-color:var(--ember); }
+.pv-reset {
+  padding:9px 16px; background:rgba(200,80,16,.08); border:1px solid var(--bdr2);
+  color:var(--ember2); font-family:"Cinzel",serif;
+  font-size:9px; letter-spacing:2px; text-transform:uppercase;
+  cursor:pointer; white-space:nowrap;
+}
+.pv-reset:active { background:rgba(200,80,16,.2); }
+
+/* Rage */
+.rage-block {
+  background: var(--card);
+  border: 1px solid rgba(200,80,16,.35);
+  border-top: 2px solid var(--rage);
+  padding: 16px 18px;
+  margin: 0 18px;
+}
+.rage-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; }
+.rage-lbl { font-family:"Cinzel",serif; font-size:9px; letter-spacing:3px; text-transform:uppercase; color:var(--rage2); }
+.rage-pips { display:flex; gap:10px; }
+.rpip {
+  width:28px; height:28px; border-radius:3px;
+  border: 1.5px solid rgba(200,80,16,.35);
+  background: transparent; cursor:pointer;
+  transition:all .2s; display:flex; align-items:center; justify-content:center;
+  font-size:14px;
+}
+.rpip.on { background:rgba(200,48,20,.6); border-color:var(--rage2); box-shadow:0 0 10px rgba(200,48,20,.5); }
+.rage-desc {
+  font-size:12.5px; color:var(--text2); font-style:italic; line-height:1.6;
+  border-top:1px solid rgba(200,80,16,.15); padding-top:10px; margin-top:8px;
+}
+.rage-reset {
+  width:100%; margin-top:12px; padding:9px;
+  background:transparent; border:1px solid var(--bdr);
+  color:var(--text3); font-family:"Cinzel",serif; font-size:9px; letter-spacing:2px; text-transform:uppercase;
+  cursor:pointer;
+}
+.rage-reset:active { background:rgba(200,80,16,.1); color:var(--ember2); }
+
+/* Combat stats */
+.combat-row { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; padding:0 18px; }
+.cstat { background:var(--card); border:1px solid var(--bdr); text-align:center; padding:11px 4px; }
+.cs-lbl { font-family:"Cinzel",serif; font-size:7px; letter-spacing:2px; text-transform:uppercase; color:var(--text3); display:block; margin-bottom:3px; }
+.cs-val { font-size:24px; color:var(--text); font-weight:500; }
+.cs-val.ember { color:var(--ember2); }
+.cs-val.red   { color:#e07070; }
+
+/* Jets mort */
+.death-block {
+  background:var(--card); border:1px solid rgba(200,48,48,.2);
+  padding:14px 18px; margin:0 18px;
+}
+.death-title { font-family:"Cinzel",serif; font-size:9px; letter-spacing:2.5px; text-transform:uppercase; color:#c05050; margin-bottom:12px; }
+.death-row { display:flex; align-items:center; gap:14px; margin-bottom:8px; }
+.death-row:last-child { margin-bottom:0; }
+.death-name { font-family:"Cinzel",serif; font-size:9px; letter-spacing:1.5px; text-transform:uppercase; color:var(--text2); width:58px; }
+.death-pips { display:flex; gap:9px; }
+.dpip { width:24px; height:24px; border-radius:50%; border:1.5px solid; cursor:pointer; transition:all .2s; background:transparent; }
+.dpip.s { border-color:rgba(200,80,16,.4); }
+.dpip.s.on { background:var(--ember); border-color:var(--ember); box-shadow:0 0 8px rgba(200,80,16,.6); }
+.dpip.f { border-color:rgba(192,64,64,.4); }
+.dpip.f.on { background:#b04040; border-color:#b04040; box-shadow:0 0 8px rgba(176,64,64,.5); }
+.death-reset {
+  width:100%; margin-top:12px; padding:9px;
+  background:transparent; border:1px solid var(--bdr);
+  color:var(--text3); font-family:"Cinzel",serif; font-size:9px; letter-spacing:2px; text-transform:uppercase;
+  cursor:pointer;
+}
+.death-reset:active { background:rgba(255,255,255,.04); }
+
+.rest-btn {
+  display:block; width:calc(100% - 36px); margin:0 18px; padding:14px;
+  background:rgba(139,26,26,.15); border:1px solid rgba(139,26,26,.4);
+  color:#e07070; font-family:"Cinzel",serif; font-size:10px; letter-spacing:2.5px; text-transform:uppercase;
+  cursor:pointer; text-align:center; transition:background .2s;
+}
+.rest-btn:active { background:rgba(139,26,26,.3); }
+
+/* ══════════════════════════════
+   JOURNAL
+══════════════════════════════ */
+.journal-new { padding:16px 18px; background:rgba(0,0,0,.2); border-bottom:1px solid var(--bdr); flex-shrink:0; }
+.journal-date-row { display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; }
+.journal-date { font-family:"Cinzel",serif; font-size:9px; letter-spacing:2.5px; text-transform:uppercase; color:var(--ember); opacity:.8; }
+.journal-session-num { font-family:"Cinzel",serif; font-size:9px; letter-spacing:2px; text-transform:uppercase; color:var(--text3); }
+.journal-title-input {
+  width:100%; background:transparent; border:none; border-bottom:1px solid var(--bdr2);
+  color:var(--text); font-family:"Cinzel",serif; font-size:15px; letter-spacing:1px;
+  padding:6px 0; margin-bottom:10px; outline:none;
+}
+.journal-title-input::placeholder { color:var(--text3); font-style:italic; }
+.journal-title-input:focus { border-bottom-color:var(--ember); }
+.journal-textarea {
+  width:100%; min-height:130px; background:rgba(255,255,255,.02);
+  border:1px solid var(--bdr); color:var(--text);
+  font-family:"EB Garamond",serif; font-size:15px; line-height:1.75;
+  padding:12px 14px; outline:none; resize:none; transition:border-color .2s;
+}
+.journal-textarea::placeholder { color:var(--text3); font-style:italic; }
+.journal-textarea:focus { border-color:rgba(200,80,16,.4); background:rgba(200,80,16,.03); }
+.journal-save {
+  width:100%; margin-top:10px; padding:13px;
+  background:rgba(200,80,16,.1); border:1px solid var(--bdr2);
+  color:var(--ember2); font-family:"Cinzel",serif;
+  font-size:10px; letter-spacing:3px; text-transform:uppercase;
+  cursor:pointer; transition:background .2s;
+}
+.journal-save:active { background:rgba(200,80,16,.25); }
+.journal-history { flex:1; overflow-y:auto; -webkit-overflow-scrolling:touch; }
+.journal-entry { border-bottom:1px solid var(--bdr); overflow:hidden; }
+.journal-entry-header {
+  display:flex; align-items:center; gap:12px;
+  padding:14px 18px; cursor:pointer; user-select:none; transition:background .15s;
+}
+.journal-entry-header:active { background:rgba(255,255,255,.03); }
+.entry-num { font-family:"Cinzel Decorative",serif; font-size:18px; color:var(--ember); opacity:.6; flex-shrink:0; width:28px; text-align:center; }
+.entry-meta { flex:1; min-width:0; }
+.entry-title { font-family:"Cinzel",serif; font-size:12px; letter-spacing:1px; color:var(--text); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin-bottom:2px; }
+.entry-date { font-family:"Cinzel",serif; font-size:8.5px; letter-spacing:1.5px; color:var(--text3); text-transform:uppercase; }
+.entry-arrow { color:var(--text3); font-size:12px; flex-shrink:0; transition:transform .2s; }
+.entry-arrow.open { transform:rotate(90deg); }
+.entry-body { display:none; padding:0 18px 16px; font-size:14.5px; color:var(--text2); line-height:1.8; white-space:pre-wrap; border-top:1px solid var(--bdr); position:relative; }
+.entry-body.open { display:block; }
+.entry-delete {
+  position:absolute; top:10px; right:14px;
+  font-family:"Cinzel",serif; font-size:8px; letter-spacing:1.5px; text-transform:uppercase;
+  color:var(--text3); cursor:pointer; padding:4px 8px; border:1px solid var(--bdr); background:transparent;
+}
+.entry-delete:active { background:rgba(200,48,48,.1); color:#e05050; border-color:rgba(200,48,48,.3); }
+.journal-empty { text-align:center; padding:40px 20px; color:var(--text3); font-style:italic; font-size:15px; line-height:1.8; }
+.journal-empty .je-icon { font-size:32px; display:block; margin-bottom:12px; opacity:.4; }
+
+/* ══════════════════════════════
+   HISTOIRE
+══════════════════════════════ */
+.hist-chapter { margin-bottom: 20px; }
+.hist-title {
+  font-family: "Cinzel Decorative", serif;
+  font-size: 14px; color: var(--gold2);
+  margin-bottom: 10px; padding-bottom: 8px;
+  border-bottom: 1px solid rgba(184,134,11,.25);
+  text-shadow: 0 0 12px rgba(184,134,11,.2);
+}
+.hist-title.rage-t {
+  color: var(--ember2);
+  border-bottom-color: rgba(200,80,16,.25);
+  text-shadow: 0 0 12px rgba(200,80,16,.35);
+}
+.hist-body { font-size:15px; color:var(--text2); line-height:1.9; text-align:justify; }
+.hist-body p + p { margin-top:10px; }
+.hist-body em  { color:var(--text); font-style:italic; }
+.hist-body strong { color:var(--ember2); }
+.rune-w { color: var(--gold2); }
+
+/* ══════════════════════════════
+   INVENTAIRE
+══════════════════════════════ */
+.gold-display {
+  background:var(--card); border:1px solid rgba(184,134,11,.3);
+  border-top:2px solid var(--gold); padding:18px; margin:0 18px;
+  display:flex; align-items:center; gap:16px;
+}
+.gold-icon { font-size:32px; flex-shrink:0; }
+.gold-info { flex:1; }
+.gold-lbl { font-family:"Cinzel",serif; font-size:8px; letter-spacing:3px; text-transform:uppercase; color:var(--gold); display:block; margin-bottom:4px; }
+.gold-amount { font-family:"Cinzel Decorative",serif; font-size:42px; color:var(--gold2); text-shadow:0 0 16px rgba(184,134,11,.35); line-height:1; }
+.gold-btns { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:12px; }
+.gold-btn {
+  padding:10px 4px; text-align:center;
+  font-family:"Cinzel",serif; font-size:13px; font-weight:700;
+  border:1px solid; cursor:pointer; user-select:none;
+  background:transparent; transition:background .15s, transform .1s;
+}
+.gold-btn:active { transform:scale(.94); }
+.gold-btn.gm { color:var(--gold2); border-color:rgba(184,134,11,.3); }
+.gold-btn.gm:active { background:rgba(184,134,11,.15); }
+.gold-btn.gp { color:#c08040; border-color:rgba(192,128,64,.3); }
+.gold-btn.gp:active { background:rgba(192,128,64,.15); }
+.gold-custom { display:grid; grid-template-columns:1fr auto; gap:8px; margin-top:8px; }
+.inv-add-row { display:grid; grid-template-columns:1fr auto; gap:8px; padding:0 18px; margin-bottom:10px; }
+.inv-input {
+  background:rgba(255,255,255,.04); border:1px solid var(--bdr);
+  color:var(--text); font-family:"EB Garamond",serif; font-size:15px;
+  padding:10px 12px; outline:none; width:100%;
+}
+.inv-input:focus { border-color:var(--ember); }
+.inv-input::placeholder { color:var(--text3); font-style:italic; }
+.inv-add-btn {
+  padding:10px 16px; background:rgba(200,80,16,.1);
+  border:1px solid rgba(200,80,16,.3); color:var(--ember2);
+  font-family:"Cinzel",serif; font-size:18px; cursor:pointer; flex-shrink:0;
+}
+.inv-add-btn:active { background:rgba(200,80,16,.25); }
+.inv-list { padding:0 18px; }
+.inv-item { display:flex; align-items:center; gap:12px; padding:11px 0; border-bottom:1px solid var(--bdr); animation:fadeIn .2s ease; }
+.inv-item:last-child { border-bottom:none; }
+.inv-item-icon { font-size:18px; flex-shrink:0; }
+.inv-item-name { flex:1; font-size:15px; color:var(--text); }
+.inv-item-qty { font-family:"Cinzel",serif; font-size:11px; color:var(--text3); background:var(--card); border:1px solid var(--bdr); padding:2px 8px; flex-shrink:0; }
+.inv-del { color:var(--text3); font-size:16px; cursor:pointer; padding:4px 8px; flex-shrink:0; border:none; background:transparent; transition:color .15s; }
+.inv-del:active { color:#e05050; }
+.inv-empty { text-align:center; padding:32px 20px; color:var(--text3); font-style:italic; font-size:14px; line-height:1.8; }
+
+/* ══ TOAST ══ */
+.toast {
+  position:fixed; bottom:28px; left:50%;
+  transform:translateX(-50%) translateY(16px);
+  background:var(--cardhi); border:1px solid rgba(200,80,16,.4);
+  color:var(--ember2); font-family:"Cinzel",serif;
+  font-size:9.5px; letter-spacing:2px; text-transform:uppercase;
+  padding:10px 22px; z-index:999; opacity:0;
+  transition:opacity .25s, transform .25s;
+  pointer-events:none; white-space:nowrap;
+  box-shadow:0 4px 20px rgba(0,0,0,.5);
+}
+.toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
+
+@keyframes fadeIn { from{opacity:0;transform:translateY(-4px)} to{opacity:1;transform:translateY(0)} }
+</style>
+</head>
+<body>
+
+<!-- ══ TABS ══ -->
+<div class="tabs">
+  <div class="tab active"  onclick="go('perso',this)"><span class="tab-icon">🪓</span>Vilkas</div>
+  <div class="tab"         onclick="go('combat',this)"><span class="tab-icon">⚔️</span>Combat</div>
+  <div class="tab"         onclick="go('journal',this)"><span class="tab-icon">📖</span>Journal</div>
+  <div class="tab"         onclick="go('histoire',this)"><span class="tab-icon">🐺</span>Histoire</div>
+  <div class="tab"         onclick="go('inventaire',this)"><span class="tab-icon">🏺</span>Inventaire</div>
+</div>
+
+<!-- ════════════ ÉCRAN — VILKAS ════════════ -->
+<div id="s-perso" class="screen active">
+<div class="screen-inner">
+
+  <div class="portrait-wrap">
+    <div class="portrait-frame">
+      <img src="portrait1.png" alt="Vilkas" style="width:100%;border-radius:4px;border:1px solid rgba(200,80,16,0.35);box-shadow:0 0 30px rgba(139,26,26,.35);display:block;">
+    </div>
+    <div class="portrait-name-block">
+      <span class="portrait-name">Vilk<span class="r">a</span>s</span>
+      <span class="portrait-sub">Le Loup d'Odin</span>
+    </div>
+  </div>
+
+  <div class="badges">
+    <span class="badge red">☠ Barbare 2</span>
+    <span class="badge ember">Humain</span>
+    <span class="badge ember">⚡ Rage ×2</span>
+    <span class="badge gold">⚒ Défense sans armure</span>
+  </div>
+
+  <div class="divider"><div class="divider-line"></div><div class="divider-gem">✦</div><div class="divider-line"></div></div>
+  <div class="label">Caractéristiques</div>
+  <div class="stats-grid" style="margin-bottom:14px;">
+    <div class="stat-box hi"><span class="sb-label">Force ★</span><span class="sb-score">18</span><span class="sb-mod">+4</span></div>
+    <div class="stat-box hi2"><span class="sb-label">Constitution ★</span><span class="sb-score">16</span><span class="sb-mod">+3</span></div>
+    <div class="stat-box"><span class="sb-label">Dextérité</span><span class="sb-score">13</span><span class="sb-mod">+1</span></div>
+    <div class="stat-box"><span class="sb-label">Sagesse</span><span class="sb-score">10</span><span class="sb-mod">+0</span></div>
+    <div class="stat-box"><span class="sb-label">Charisme</span><span class="sb-score">8</span><span class="sb-mod">−1</span></div>
+    <div class="stat-box"><span class="sb-label">Intelligence</span><span class="sb-score">8</span><span class="sb-mod">−1</span></div>
+  </div>
+  <p style="font-size:11px;color:var(--text3);font-style:italic;padding:0 18px;margin-bottom:16px;">★ Maîtrise jets de sauvegarde FOR &amp; CON · CA = 10 + DEX + CON = 14</p>
+
+  <div class="label">Compétences maîtrisées</div>
+  <div class="skills-list" style="margin-bottom:16px;">
+    <div class="skill-row"><div class="skill-dot on"></div><span class="skill-name">Athlétisme</span><span class="skill-val">+6</span><span class="skill-attr">FOR</span></div>
+    <div class="skill-row"><div class="skill-dot off"></div><span class="skill-name">Acrobaties</span><span class="skill-val">+1</span><span class="skill-attr">DEX</span></div>
+    <div class="skill-row"><div class="skill-dot off"></div><span class="skill-name">Arcanes</span><span class="skill-val">−1</span><span class="skill-attr">INT</span></div>
+    <div class="skill-row"><div class="skill-dot off"></div><span class="skill-name">Discrétion</span><span class="skill-val">+1</span><span class="skill-attr">DEX</span></div>
+    <div class="skill-row"><div class="skill-dot off"></div><span class="skill-name">Dressage</span><span class="skill-val">+0</span><span class="skill-attr">SAG</span></div>
+    <div class="skill-row"><div class="skill-dot off"></div><span class="skill-name">Histoire</span><span class="skill-val">−1</span><span class="skill-attr">INT</span></div>
+    <div class="skill-row"><div class="skill-dot on"></div><span class="skill-name">Intimidation</span><span class="skill-val">+1</span><span class="skill-attr">CHA</span></div>
+    <div class="skill-row"><div class="skill-dot off"></div><span class="skill-name">Intuition</span><span class="skill-val">+0</span><span class="skill-attr">SAG</span></div>
+    <div class="skill-row"><div class="skill-dot off"></div><span class="skill-name">Investigation</span><span class="skill-val">−1</span><span class="skill-attr">INT</span></div>
+    <div class="skill-row"><div class="skill-dot off"></div><span class="skill-name">Médecine</span><span class="skill-val">+0</span><span class="skill-attr">SAG</span></div>
+    <div class="skill-row"><div class="skill-dot on"></div><span class="skill-name">Nature</span><span class="skill-val">+1</span><span class="skill-attr">INT</span></div>
+    <div class="skill-row"><div class="skill-dot on"></div><span class="skill-name">Perception</span><span class="skill-val">+2</span><span class="skill-attr">SAG</span></div>
+    <div class="skill-row"><div class="skill-dot off"></div><span class="skill-name">Persuasion</span><span class="skill-val">−1</span><span class="skill-attr">CHA</span></div>
+    <div class="skill-row"><div class="skill-dot off"></div><span class="skill-name">Représentation</span><span class="skill-val">−1</span><span class="skill-attr">CHA</span></div>
+    <div class="skill-row"><div class="skill-dot off"></div><span class="skill-name">Survie</span><span class="skill-val">+0</span><span class="skill-attr">SAG</span></div>
+    <div class="skill-row"><div class="skill-dot off"></div><span class="skill-name">Tromperie</span><span class="skill-val">−1</span><span class="skill-attr">CHA</span></div>
+  </div>
+
+  <div class="divider"><div class="divider-line"></div><div class="divider-gem">❧</div><div class="divider-line"></div></div>
+  <div class="label">Personnalité</div>
+  <div class="perso-grid" style="margin-bottom:6px;">
+    <div class="perso-box"><span class="perso-lbl">Trait</span><p>Je ris fort, bois beaucoup, et parle avec mes poings quand les mots manquent.</p></div>
+    <div class="perso-box"><span class="perso-lbl">Idéal</span><p>Être digne d'Odin. Chaque combat est un jugement.</p></div>
+    <div class="perso-box"><span class="perso-lbl">Lien</span><p>Mon clan. Mon hache. Ma foi en le Père de Tout.</p></div>
+    <div class="perso-box rage-p"><span class="perso-lbl">Défaut</span><p>Je méprise la lâcheté et la ruse — parfois à mes dépens.</p></div>
+  </div>
+
+  <div class="divider"><div class="divider-line"></div><div class="divider-gem">✦</div><div class="divider-line"></div></div>
+  <div class="label">Armes &amp; Équipement</div>
+  <div style="padding:0 18px;font-size:14px;color:var(--text2);line-height:2.1;margin-bottom:6px;">
+    <div><span style="color:var(--ember);font-family:'Cinzel',serif;font-size:9px;letter-spacing:1.5px;text-transform:uppercase;margin-right:8px;">Hache à deux mains</span>+6 · 1d12+4 · contact</div>
+    <div><span style="color:var(--ember);font-family:'Cinzel',serif;font-size:9px;letter-spacing:1.5px;text-transform:uppercase;margin-right:8px;">Hache de jet</span>+6 · 1d6+4 · 6/18 m</div>
+    <div><span style="color:var(--ember);font-family:'Cinzel',serif;font-size:9px;letter-spacing:1.5px;text-transform:uppercase;margin-right:8px;">Sans armure</span>CA 14 (10 + DEX+1 + CON+3)</div>
+    <div><span style="color:var(--ember);font-family:'Cinzel',serif;font-size:9px;letter-spacing:1.5px;text-transform:uppercase;margin-right:8px;">Langues</span>Commun, Nordique</div>
+  </div>
+
+</div>
+</div>
+
+<!-- ════════════ ÉCRAN — COMBAT ════════════ -->
+<div id="s-combat" class="screen">
+<div class="screen-inner">
+
+  <div class="pv-hero">
+    <div class="pv-label-row">
+      <span class="pv-lbl">Points de Vie</span>
+      <span class="pv-fraction" id="pv-frac">25 / 25</span>
+    </div>
+    <span class="pv-number" id="pv-num">25</span>
+    <div class="pv-track"><div class="pv-fill" id="pv-fill" style="width:100%"></div></div>
+    <div class="pv-btns">
+      <button class="pv-btn m" onclick="chPV(-5)">−5</button>
+      <button class="pv-btn m" onclick="chPV(-1)">−1</button>
+      <button class="pv-btn p" onclick="chPV(+1)">+1</button>
+      <button class="pv-btn p" onclick="chPV(+5)">+5</button>
+    </div>
+    <div class="pv-custom">
+      <input class="pv-input" id="pv-in" type="number" placeholder="Entrer une valeur exacte…" onchange="setPV(this.value)">
+      <button class="pv-reset" onclick="resetPV()">↺ Repos</button>
+    </div>
+  </div>
+
+  <div class="divider"><div class="divider-line"></div><div class="divider-gem">✦</div><div class="divider-line"></div></div>
+  <div class="label">Stats de combat</div>
+  <div class="combat-row" style="margin-bottom:14px;">
+    <div class="cstat"><span class="cs-lbl">Armure</span><span class="cs-val ember">14</span></div>
+    <div class="cstat"><span class="cs-lbl">Initiative</span><span class="cs-val">+1</span></div>
+    <div class="cstat"><span class="cs-lbl">Vitesse</span><span class="cs-val" style="font-size:18px;">9m</span></div>
+  </div>
+  <div class="combat-row" style="margin-bottom:18px;">
+    <div class="cstat"><span class="cs-lbl">Attaque</span><span class="cs-val ember">+6</span></div>
+    <div class="cstat"><span class="cs-lbl">Dégâts</span><span class="cs-val red">1d12+4</span></div>
+    <div class="cstat"><span class="cs-lbl">Bonus maîtrise</span><span class="cs-val">+2</span></div>
+  </div>
+
+  <div class="divider"><div class="divider-line"></div><div class="divider-gem">🔥</div><div class="divider-line"></div></div>
+  <div class="label">Rage d'Odin</div>
+  <div class="rage-block">
+    <div class="rage-header">
+      <span class="rage-lbl">☠ Utilisations de Rage</span>
+      <div class="rage-pips">
+        <div class="rpip on" id="rp0" onclick="tRage(0)">🔥</div>
+        <div class="rpip on" id="rp1" onclick="tRage(1)">🔥</div>
+      </div>
+    </div>
+    <div class="rage-desc">
+      En rage : +2 dégâts FOR · résistance dégâts contondants, perforants, tranchants · avantage jets FOR · impossibilité de lancer des sorts ou de se concentrer.
+    </div>
+    <button class="rage-reset" onclick="resetRage()">↺ Restaurer après repos long</button>
+  </div>
+
+  <div class="divider"><div class="divider-line"></div><div class="divider-gem">❧</div><div class="divider-line"></div></div>
+  <div class="label">Capacité — Témérité</div>
+  <div style="margin:0 18px 18px;padding:14px 16px;background:var(--card);border:1px solid rgba(200,80,16,.25);border-left:3px solid var(--ember);font-size:14px;color:var(--text2);line-height:1.75;">
+    Au prix d'un bonus d'action, Vilkas peut effectuer une attaque supplémentaire au corps-à-corps ce tour. La prochaine fois qu'il reçoit un coup avant son prochain tour, son attaquant obtient l'avantage contre lui.
+  </div>
+
+  <div class="divider"><div class="divider-line"></div><div class="divider-gem">☠</div><div class="divider-line"></div></div>
+  <div class="label">Jets de mort</div>
+  <div class="death-block">
+    <div class="death-title">⚠ Stabilisation</div>
+    <div class="death-row">
+      <span class="death-name">Succès</span>
+      <div class="death-pips">
+        <div class="dpip s" id="ds0" onclick="tDeath('s',0)"></div>
+        <div class="dpip s" id="ds1" onclick="tDeath('s',1)"></div>
+        <div class="dpip s" id="ds2" onclick="tDeath('s',2)"></div>
+      </div>
+    </div>
+    <div class="death-row">
+      <span class="death-name">Échecs</span>
+      <div class="death-pips">
+        <div class="dpip f" id="df0" onclick="tDeath('f',0)"></div>
+        <div class="dpip f" id="df1" onclick="tDeath('f',1)"></div>
+        <div class="dpip f" id="df2" onclick="tDeath('f',2)"></div>
+      </div>
+    </div>
+    <button class="death-reset" onclick="resetDeath()">↺ Réinitialiser</button>
+  </div>
+
+  <div class="divider"><div class="divider-line"></div><div class="divider-gem">✦</div><div class="divider-line"></div></div>
+  <button class="rest-btn" onclick="longRest()">☾ Repos long — tout restaurer</button>
+
+</div>
+</div>
+
+<!-- ════════════ ÉCRAN — JOURNAL ════════════ -->
+<div id="s-journal" class="screen" style="flex-direction:column;">
+  <div class="journal-new">
+    <div class="journal-date-row">
+      <span class="journal-date" id="j-date"></span>
+      <span class="journal-session-num" id="j-num">Session #1</span>
+    </div>
+    <input class="journal-title-input" id="j-title" type="text" placeholder="Titre de la session…" maxlength="60">
+    <textarea class="journal-textarea" id="j-text" placeholder="Les batailles livrées, les ennemis écrasés, les festins gagnés, les cicatrices reçues…"></textarea>
+    <button class="journal-save" onclick="saveEntry()">⚒ Enregistrer cette session</button>
+  </div>
+  <div class="journal-history" id="j-history"></div>
+</div>
+
+<!-- ════════════ ÉCRAN — HISTOIRE ════════════ -->
+<div id="s-histoire" class="screen">
+<div class="screen-inner" style="padding-bottom:48px;">
+
+  <div class="portrait-wrap" style="padding-bottom:0;">
+    <div class="portrait-frame">
+      <img src="portrait2.png" alt="Vilkas" style="width:100%;border-radius:4px;border:1px solid rgba(200,80,16,0.35);box-shadow:0 0 30px rgba(139,26,26,.35);display:block;">
+    </div>
+    <div class="portrait-name-block">
+      <span class="portrait-name">Vilk<span class="r">a</span>s</span>
+      <span class="portrait-sub">Le Loup d'Odin</span>
+    </div>
+  </div>
+
+  <div style="padding:0 18px;">
+
+    <div class="divider"><div class="divider-line"></div><div class="divider-gem">✦</div><div class="divider-line"></div></div>
+
+    <div class="hist-chapter">
+      <div class="hist-title">I. L'Enfant des Guerriers</div>
+      <div class="hist-body">
+        <p>Vilkas grandit parmi les guerriers, plus large et plus robuste que les autres enfants. Là où les autres apprenaient à lire les runes, lui apprenait à briser des boucliers. Là où les autres écoutaient les sagas, lui préférait tester sa force contre les piliers de la grande salle.</p>
+        <p>Il n'a jamais été connu pour sa finesse d'esprit. Les mots compliqués l'ennuient. Les stratégies trop subtiles le perdent. Mais donnez-lui une hache, et il devient <strong>une tempête vivante.</strong></p>
+        <p>Sa première arme fut une hache presque trop lourde pour lui. Il l'a maniée jusqu'à ce que ses bras saignent et que ses paumes se couvrent de corne. Aujourd'hui, sa hache fend les casques comme du bois sec.</p>
+      </div>
+    </div>
+
+    <div class="divider"><div class="divider-line"></div><div class="divider-gem">❧</div><div class="divider-line"></div></div>
+
+    <div class="hist-chapter" style="background:rgba(74,24,8,.2);border:1px solid rgba(200,80,16,.2);border-left:3px solid var(--ember);padding:14px 16px;margin-bottom:20px;">
+      <div class="hist-title rage-t">II. La Foi du Loup</div>
+      <div class="hist-body">
+        <p>Vilkas croit en une seule chose au-delà de sa hache : <span class="rune-w">Odin, Père de Tout.</span> Pour lui, la vie n'est qu'un test. Chaque combat est un jugement. Chaque cicatrice est une offrande.</p>
+        <p>Il prie avant la bataille, non pour survivre… <em>mais pour être digne.</em></p>
+        <p>Il rit fort. Il boit beaucoup. Il aime les festins, les chants guerriers, les défis absurdes et les bagarres de taverne qui finissent en éclats de tables et en amitiés forgées dans le sang et l'hydromel. Il n'est pas cruel, seulement brutal. Il respecte la force, méprise la lâcheté et protège ceux qu'il considère comme son clan.</p>
+      </div>
+    </div>
+
+    <div class="divider"><div class="divider-line"></div><div class="divider-gem">🐺</div><div class="divider-line"></div></div>
+
+    <div class="hist-chapter">
+      <div class="hist-title">III. La Gloire, pas la Mort</div>
+      <div class="hist-body">
+        <p>Vilkas ne cherche pas la mort. <strong>Vilkas cherche la gloire.</strong> Chaque bataille est une épreuve. Chaque ennemi vaincu est une preuve de sa valeur aux yeux d'Odin.</p>
+        <p>Il ne combat pas pour mourir, il combat pour vivre, pour devenir plus fort, plus redouté, plus digne. Car Vilkas le sait : seuls les faibles meurent inutilement. Les forts survivent pour accomplir leur destinée.</p>
+        <p>Il veut que son nom soit connu dans tous les royaumes. Que les guerriers tremblent en entendant parler <em>du Loup d'Odin.</em> Que les scaldes chantent ses victoires autour des feux.</p>
+      </div>
+    </div>
+
+    <div class="divider"><div class="divider-line"></div><div class="divider-gem">✦</div><div class="divider-line"></div></div>
+
+    <div class="hist-chapter">
+      <div class="hist-title">IV. Le Valhalla Mérité</div>
+      <div class="hist-body">
+        <p>Vilkas n'est pas pressé de mourir. Car il sait une vérité simple, gravée dans son cœur et dans sa foi :</p>
+        <p><strong>Le Valhalla n'est pas une récompense que l'on cherche. C'est une récompense que l'on mérite.</strong></p>
+        <p>Et lorsque son heure viendra — pas aujourd'hui, pas demain, mais un jour lointain — lorsque ses os seront brisés par un combat digne de lui… alors seulement, les Valkyries viendront. Alors seulement, il marchera dans la grande salle d'Odin.</p>
+        <p>Et jusqu'à ce jour…<br><em>Vilkas vivra. Vilkas combattra. Vilkas deviendra une légende vivante.</em></p>
+      </div>
+    </div>
+
+    <div class="divider"><div class="divider-line"></div><div class="divider-gem">❧</div><div class="divider-line"></div></div>
+
+    <div style="border-left:3px solid var(--ember);padding:12px 18px;background:rgba(200,80,16,.06);margin-bottom:8px;">
+      <p style="font-style:italic;font-size:15px;color:var(--text);line-height:1.7;">« Odin ne compte pas les années. Il compte les cicatrices. »</p>
+      <p style="font-family:'Cinzel',serif;font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--text3);margin-top:6px;">— Vilkas, le Loup d'Odin</p>
+    </div>
+
+  </div>
+</div>
+</div>
+
+<!-- ════════════ ÉCRAN — INVENTAIRE ════════════ -->
+<div id="s-inventaire" class="screen">
+<div class="screen-inner">
+
+  <div class="divider"><div class="divider-line"></div><div class="divider-gem">✦</div><div class="divider-line"></div></div>
+  <div class="label">Trésor</div>
+
+  <div class="gold-display" style="margin-bottom:12px;">
+    <div class="gold-icon">🪙</div>
+    <div class="gold-info">
+      <span class="gold-lbl">Pièces d'or</span>
+      <span class="gold-amount" id="gold-n">40</span>
+    </div>
+  </div>
+  <div style="padding:0 18px;margin-bottom:10px;">
+    <div class="gold-btns">
+      <button class="gold-btn gm" onclick="chGold(-1)" style="font-size:11px;">−1 po</button>
+      <button class="gold-btn gm" onclick="chGold(-10)" style="font-size:11px;">−10 po</button>
+      <button class="gold-btn gp" onclick="chGold(+1)" style="font-size:11px;">+1 po</button>
+      <button class="gold-btn gp" onclick="chGold(+10)" style="font-size:11px;">+10 po</button>
+    </div>
+    <div class="gold-custom">
+      <input class="pv-input" id="gold-in" type="number" placeholder="Valeur exacte…" onchange="setGold(this.value)">
+      <button class="pv-reset" onclick="setGold(0)">↺ Vider</button>
+    </div>
+  </div>
+
+  <div class="divider"><div class="divider-line"></div><div class="divider-gem">❧</div><div class="divider-line"></div></div>
+  <div class="label">Objets</div>
+
+  <div class="inv-add-row">
+    <input class="inv-input" id="inv-in" type="text" placeholder="Ajouter un objet…" maxlength="50" onkeydown="if(event.key==='Enter')addItem()">
+    <button class="inv-add-btn" onclick="addItem()">+</button>
+  </div>
+  <div class="inv-list" id="inv-list"></div>
+
+  <div class="divider" style="margin-top:16px;"><div class="divider-line"></div><div class="divider-gem">✦</div><div class="divider-line"></div></div>
+  <div class="label">Équipement de départ</div>
+  <div class="inv-list">
+    <div class="inv-item"><span class="inv-item-icon">🪓</span><span class="inv-item-name">Hache à deux mains</span><span class="inv-item-qty">×1</span></div>
+    <div class="inv-item"><span class="inv-item-icon">🪓</span><span class="inv-item-name">Hache de jet</span><span class="inv-item-qty">×4</span></div>
+    <div class="inv-item"><span class="inv-item-icon">🎒</span><span class="inv-item-name">Pack d'explorateur</span><span class="inv-item-qty">×1</span></div>
+  </div>
+
+</div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ══ NAVIGATION ══
+function go(name, el) {
+  document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+  document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+  document.getElementById("s-"+name).classList.add("active");
+  el.classList.add("active");
+}
+
+// ══ STORAGE ══
+function load(k, def) {
+  try { const v = localStorage.getItem("vk_"+k); return v !== null ? JSON.parse(v) : def; }
+  catch(e) { return def; }
+}
+function save(k, v) {
+  try { localStorage.setItem("vk_"+k, JSON.stringify(v)); } catch(e) {}
+}
+
+// ══ PV ══
+const PV_MAX = 25;
+let pv = load("pv", PV_MAX);
+
+function renderPV() {
+  const pct = Math.max(0, pv / PV_MAX * 100);
+  const num = document.getElementById("pv-num");
+  const fill = document.getElementById("pv-fill");
+  const frac = document.getElementById("pv-frac");
+  num.textContent = pv;
+  frac.textContent = pv + " / " + PV_MAX;
+  fill.style.width = pct + "%";
+  const col = pct > 55 ? "#c85010" : pct > 25 ? "#c87010" : "#c82010";
+  num.style.color = col;
+  num.style.textShadow = "0 0 30px " + col;
+  fill.style.background = col;
+  fill.style.boxShadow = "0 0 8px " + col;
+  save("pv", pv);
+}
+function chPV(d) {
+  pv = Math.max(0, Math.min(PV_MAX, pv + d));
+  renderPV();
+  toast(d > 0 ? "+" + d + " PV" : d + " PV");
+}
+function setPV(v) {
+  const n = parseInt(v);
+  if (!isNaN(n)) { pv = Math.max(0, Math.min(PV_MAX, n)); renderPV(); }
+  document.getElementById("pv-in").value = "";
+}
+function resetPV() { pv = PV_MAX; renderPV(); toast("PV restaurés !"); }
+
+// ══ RAGE ══
+let rage = load("rage", [1,1]);
+function tRage(i) {
+  rage[i] = rage[i] ? 0 : 1;
+  document.getElementById("rp"+i).classList.toggle("on", !!rage[i]);
+  document.getElementById("rp"+i).textContent = rage[i] ? "🔥" : "·";
+  save("rage", rage);
+  const used = rage.filter(r => !r).length;
+  if (used > 0) toast("Rage utilisée — " + (2 - used) + " restante(s)");
+}
+function resetRage() {
+  rage = [1,1]; save("rage", rage);
+  for(let i=0;i<2;i++){
+    document.getElementById("rp"+i).classList.add("on");
+    document.getElementById("rp"+i).textContent = "🔥";
+  }
+  toast("⚡ Rages restaurées !");
+}
+function restoreRage() {
+  for(let i=0;i<2;i++){
+    document.getElementById("rp"+i).classList.toggle("on", !!rage[i]);
+    document.getElementById("rp"+i).textContent = rage[i] ? "🔥" : "·";
+  }
+}
+
+// ══ JETS MORT ══
+let ds = load("ds", [0,0,0,0,0,0]);
+function tDeath(t, i) {
+  const idx = t === "s" ? i : i+3;
+  ds[idx] = ds[idx] ? 0 : 1;
+  document.getElementById((t==="s"?"ds":"df")+i).classList.toggle("on", !!ds[idx]);
+  save("ds", ds);
+}
+function resetDeath() {
+  ds = [0,0,0,0,0,0]; save("ds", ds);
+  for(let i=0;i<3;i++){document.getElementById("ds"+i).classList.remove("on");document.getElementById("df"+i).classList.remove("on");}
+  toast("Jets réinitialisés");
+}
+function restoreDeath() {
+  for(let i=0;i<3;i++){
+    document.getElementById("ds"+i).classList.toggle("on",!!ds[i]);
+    document.getElementById("df"+i).classList.toggle("on",!!ds[i+3]);
+  }
+}
+
+// ══ REPOS LONG ══
+function longRest() {
+  resetPV(); resetDeath(); resetRage();
+  toast("⚒ Repos long — Odin approuve !");
+}
+
+// ══ JOURNAL ══
+let entries = load("journal", []);
+function todayStr() {
+  const d = new Date();
+  return d.toLocaleDateString("fr-FR", {weekday:"long", day:"numeric", month:"long", year:"numeric"});
+}
+function updateJournalHeader() {
+  document.getElementById("j-date").textContent = todayStr();
+  document.getElementById("j-num").textContent = "Session #" + (entries.length + 1);
+}
+function saveEntry() {
+  const title = document.getElementById("j-title").value.trim();
+  const text  = document.getElementById("j-text").value.trim();
+  if (!text) { toast("Écris quelque chose d'abord…"); return; }
+  const entry = { id: Date.now(), session: entries.length + 1, date: todayStr(), title: title || ("Session #" + (entries.length + 1)), text: text };
+  entries.unshift(entry);
+  save("journal", entries);
+  document.getElementById("j-title").value = "";
+  document.getElementById("j-text").value = "";
+  renderJournal();
+  updateJournalHeader();
+  toast("⚒ Session enregistrée !");
+}
+function deleteEntry(id) {
+  entries = entries.filter(e => e.id !== id);
+  save("journal", entries);
+  renderJournal();
+  updateJournalHeader();
+  toast("Entrée supprimée");
+}
+function toggleEntry(id) {
+  const body = document.getElementById("eb-"+id);
+  const arrow = document.getElementById("ea-"+id);
+  const open = body.classList.toggle("open");
+  arrow.classList.toggle("open", open);
+}
+function renderJournal() {
+  const container = document.getElementById("j-history");
+  if (!entries.length) {
+    container.innerHTML = '<div class="journal-empty"><span class="je-icon">⚔️</span>Tes batailles s\'écriront ici.<br>Gloire et sang en attente.</div>';
+    return;
+  }
+  container.innerHTML = entries.map(e => `
+    <div class="journal-entry">
+      <div class="journal-entry-header" onclick="toggleEntry(${e.id})">
+        <span class="entry-num">${e.session}</span>
+        <div class="entry-meta">
+          <div class="entry-title">${e.title}</div>
+          <div class="entry-date">${e.date}</div>
+        </div>
+        <span class="entry-arrow" id="ea-${e.id}">›</span>
+      </div>
+      <div class="entry-body" id="eb-${e.id}">
+        <button class="entry-delete" onclick="deleteEntry(${e.id})">Supprimer</button>
+        ${e.text}
+      </div>
+    </div>
+  `).join("");
+}
+
+// ══ TOAST ══
+let tTimer;
+function toast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg; t.classList.add("show");
+  clearTimeout(tTimer);
+  tTimer = setTimeout(() => t.classList.remove("show"), 2200);
+}
+
+// ══ OR ══
+let gold = load("gold", 40);
+function renderGold() {
+  document.getElementById("gold-n").textContent = gold;
+  save("gold", gold);
+}
+function chGold(d) {
+  gold = Math.max(0, gold + d);
+  renderGold();
+  toast(d > 0 ? "+" + d + " pièce" + (Math.abs(d)>1?"s":"") : d + " pièce" + (Math.abs(d)>1?"s":""));
+}
+function setGold(v) {
+  const n = parseInt(v);
+  if (!isNaN(n)) { gold = Math.max(0, n); renderGold(); }
+  const el = document.getElementById("gold-in");
+  if (el) el.value = "";
+}
+
+// ══ INVENTAIRE ══
+let items = load("items", []);
+function addItem() {
+  const input = document.getElementById("inv-in");
+  const name = input.value.trim();
+  if (!name) return;
+  items.unshift({ id: Date.now(), name });
+  save("items", items);
+  input.value = "";
+  renderItems();
+  toast("Objet ajouté !");
+}
+function delItem(id) {
+  items = items.filter(i => i.id !== id);
+  save("items", items);
+  renderItems();
+}
+function renderItems() {
+  const list = document.getElementById("inv-list");
+  if (!items.length) {
+    list.innerHTML = '<div class="inv-empty">Aucun objet pour le moment.<br>Tes conquêtes apparaîtront ici.</div>';
+    return;
+  }
+  list.innerHTML = items.map(i => `
+    <div class="inv-item">
+      <span class="inv-item-icon">📦</span>
+      <span class="inv-item-name">${i.name}</span>
+      <button class="inv-del" onclick="delItem(${i.id})">✕</button>
+    </div>
+  `).join("");
+}
+
+// ══ INIT ══
+renderPV();
+restoreRage();
+restoreDeath();
+renderGold();
+renderItems();
+updateJournalHeader();
+renderJournal();
+</script>
+</body>
+</html>
